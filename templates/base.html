@@ -1,0 +1,43 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ section|default:"Рабочая область" }}{% endblock %} · CRM</title>
+    <link rel="stylesheet" href="{% static 'crm/styles.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="shell">
+    <aside class="sidebar">
+        <a class="brand" href="{% url 'home' %}">CRM <span>Рабочая область</span></a>
+        <nav class="desktop-nav" aria-label="Разделы CRM">{% include "crm/nav.html" %}</nav>
+        <details class="mobile-nav">
+            <summary>Разделы</summary>
+            <nav aria-label="Разделы CRM">{% include "crm/nav.html" %}</nav>
+        </details>
+    </aside>
+    <header class="account-bar">
+        <span>{{ user.get_username }}</span>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="text-button" type="submit">Выйти</button>
+        </form>
+    </header>
+    <main class="workspace" id="content">
+{% else %}
+<main class="sign-in" id="content">
+{% endif %}
+    {% if messages %}
+    <div class="notices">
+        {% for message in messages %}
+        <p class="notice {{ message.tags }}" role="status">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+{% if user.is_authenticated %}</div>{% endif %}
+</body>
+</html>
