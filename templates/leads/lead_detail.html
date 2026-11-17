@@ -1,0 +1,12 @@
+{% extends "crm/detail.html" %}
+{% block details %}
+<dt>Ф. И. О.</dt><dd>{{ object.full_name }}</dd>
+<dt>Телефон</dt><dd>{{ object.phone }}</dd>
+<dt>Электронная почта</dt><dd>{{ object.email }}</dd>
+<dt>Рекламная кампания</dt><dd>{{ object.campaign }}</dd>
+<dt>Статус</dt>
+<dd>{% if object.customer %}
+<span class="status status-active">Активный</span>
+{% if perms.customers.view_customer %} <a href="{% url 'customers:detail' object.customer.pk %}">Карточка активного клиента</a>{% endif %}
+{% else %}Потенциальный{% endif %}</dd>
+{% endblock %}
