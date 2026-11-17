@@ -1,8 +1,14 @@
 """Форма контракта с закрытым вложением"""
 
-from django import forms
+from pathlib import Path
+from zipfile import BadZipFile, ZipFile
 
-from .models import Contract
+from django import forms
+from django.core.files.uploadedfile import UploadedFile
+
+from crm.forms import NumberedChoiceField
+
+from .models import Contract, validate_document_size
 
 
 class ContractForm(forms.ModelForm):
@@ -11,6 +17,7 @@ class ContractForm(forms.ModelForm):
     class Meta:
         model = Contract
         fields = ("name", "service", "document", "signed_on", "expires_on", "amount")
+        field_classes = {"service": NumberedChoiceField}
         widgets = {
             "document": forms.FileInput(attrs={"accept": ".pdf,.docx"}),
             "signed_on": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
@@ -23,6 +30,26 @@ class ContractForm(forms.ModelForm):
             self.fields["document"].help_text = (
                 "Оставьте поле пустым, чтобы сохранить текущий документ. PDF или DOCX, до 10 МБ."
             )
+
+    def clean_document(self):
+        """Проверяет формат новой загрузки и возвращает файл к началу"""
+        document = self.cleaned_data["document"]
+        if not isinstance(document, UploadedFile):
+            return document
+        validate_document_size(document)
+        extension = Path(document.name).suffix.lower()
+        try:
+            if extension == ".pdf" and document.read(5) != b"%PDF-":
+                raise forms.ValidationError("Файл не распознан как PDF.")
+            if extension == ".docx":
+                with ZipFile(document) as archive:
+                    archive.getinfo("[Content_Types].xml")
+                    archive.getinfo("word/document.xml")
+        except (BadZipFile, KeyError) as error:
+            raise forms.ValidationError("Файл не распознан как DOCX.") from error
+        finally:
+            document.seek(0)
+        return document
 
     def clean(self):
         data = super().clean()
