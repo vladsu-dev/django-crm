@@ -1,0 +1,23 @@
+{% with route=request.resolver_match.url_name area=request.resolver_match.namespace %}
+{% if perms.campaigns.view_statistics %}
+<a href="{% url 'campaigns:statistics' %}"{% if route == 'statistics' %} aria-current="page"{% endif %}>Статистика</a>
+{% endif %}
+{% if perms.services.view_service %}
+<a href="{% url 'services:list' %}"{% if area == 'services' %} aria-current="page"{% endif %}>Услуги</a>
+{% endif %}
+{% if perms.campaigns.view_campaign %}
+<a href="{% url 'campaigns:list' %}"{% if area == 'campaigns' and route != 'statistics' %} aria-current="page"{% endif %}>Рекламные кампании</a>
+{% endif %}
+{% if perms.leads.view_lead %}
+<a href="{% url 'leads:list' %}"{% if area == 'leads' or route == 'activate' %} aria-current="page"{% endif %}>Потенциальные клиенты</a>
+{% endif %}
+{% if perms.contracts.view_contract %}
+<a href="{% url 'contracts:list' %}"{% if area == 'contracts' %} aria-current="page"{% endif %}>Контракты</a>
+{% endif %}
+{% if perms.customers.view_customer %}
+<a href="{% url 'customers:list' %}"{% if area == 'customers' and route != 'activate' %} aria-current="page"{% endif %}>Активные клиенты</a>
+{% endif %}
+{% if user.is_staff %}
+<a class="admin-link" href="{% url 'admin:index' %}">Администрирование</a>
+{% endif %}
+{% endwith %}
