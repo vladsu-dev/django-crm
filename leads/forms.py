@@ -5,6 +5,8 @@ from django.db.models import Q
 
 from campaigns.models import Campaign
 
+from crm.forms import NumberedChoiceField
+
 from .models import Lead
 
 
@@ -14,6 +16,7 @@ class LeadForm(forms.ModelForm):
     class Meta:
         model = Lead
         fields = ("full_name", "phone", "email", "campaign")
+        field_classes = {"campaign": NumberedChoiceField}
         widgets = {"phone": forms.TextInput(attrs={"type": "tel"})}
 
     def __init__(self, *args, **kwargs):
