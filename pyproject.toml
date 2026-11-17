@@ -1,0 +1,16 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+testpaths = ["tests"]
+
+[tool.pylint.main]
+load-plugins = ["pylint_django"]
+persistent = false
+django-settings-module = "config.settings"
+ignore-paths = [".*/migrations/.*"]
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pylint.design]
+# Django CBV с примесями авторизации наследуют несколько классов фреймворка
+max-parents = 14
