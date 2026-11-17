@@ -1,0 +1,8 @@
+{% extends "crm/detail.html" %}
+{% block details %}
+<dt>Услуга</dt><dd>{{ object.service }}</dd>
+<dt>Дата заключения</dt><dd>{{ object.signed_on|date:"d.m.Y" }}</dd>
+<dt>Действует до</dt><dd>{{ object.expires_on|date:"d.m.Y" }}</dd>
+<dt>Сумма</dt><dd>{{ object.amount|floatformat:"2g" }} ₽</dd>
+<dt>Документ</dt><dd><a href="{% url 'contracts:download' object.pk %}">Скачать документ</a></dd>
+{% endblock %}
