@@ -198,3 +198,53 @@ def test_activation_handles_missing_reference(client, roles, lead, contract, mon
     assert response.status_code == 200
     assert "Клиент или контракт больше недоступен." in response.context["form"].non_field_errors()
     assert not Customer.objects.exists()
+
+
+@pytest.mark.parametrize("scenario", [
+    ("marketer", "campaigns:create", "service"),
+    ("manager", "contracts:create", "service"),
+    ("operator", "leads:create", "campaign"),
+])
+def test_choices_show_record_number(client, roles, campaign, scenario):
+    """Номер записи позволяет различать одинаковые названия"""
+    role, route, field = scenario
+    record = campaign.service if field == "service" else campaign
+    client.force_login(roles[role])
+    response = client.get(reverse(route))
+    choices = dict(response.context["form"].fields[field].choices)
+    assert choices[record.pk] == f"№ {record.pk} · {record}"
+
+
+@pytest.mark.django_db(transaction=True)
+def test_service_edit_locks_row_before_validation(client, roles, service, monkeypatch):
+    """Другой запрос не может изменить или удалить строку, пока идёт проверка формы"""
+    from django.db import OperationalError, transaction  # pylint: disable=import-outside-toplevel
+
+    from services.forms import ServiceForm  # pylint: disable=import-outside-toplevel
+
+    original_clean = ServiceForm.clean
+
+    def probe_lock():
+        try:
+            with transaction.atomic():
+                type(service).objects.select_for_update(nowait=True).get(pk=service.pk)
+        except OperationalError as error:
+            assert getattr(error.__cause__, "sqlstate", None) == "55P03"
+            return True
+        finally:
+            connection.close()
+        return False
+
+    def clean(form):
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            assert pool.submit(probe_lock).result(timeout=5)
+        return original_clean(form)
+
+    monkeypatch.setattr(ServiceForm, "clean", clean)
+    client.force_login(roles["marketer"])
+    response = client.post(reverse("services:update", args=[service.pk]), {
+        "name": "Уточнённый аудит",
+        "description": service.description,
+        "price": service.price,
+    })
+    assert response.status_code == 302
