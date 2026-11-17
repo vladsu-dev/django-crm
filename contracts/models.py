@@ -16,7 +16,12 @@ def document_path(_instance, filename):
 
 def validate_document_size(document):
     """Ограничить размер документа десятью мегабайтами"""
-    if document.size > 10 * 1024 * 1024:
+    try:
+        size = document.size
+    except FileNotFoundError:
+        # Запись со старым отсутствующим файлом можно исправить или дополнить новым вложением
+        return
+    if size > 10 * 1024 * 1024:
         raise ValidationError("Размер документа не должен превышать 10 МБ.")
 
 
