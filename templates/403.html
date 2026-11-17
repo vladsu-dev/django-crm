@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Доступ закрыт{% endblock %}
+{% block content %}
+<h1>Доступ закрыт</h1>
+<p>У вашей учётной записи нет разрешения на эту страницу или действие.</p>
+<a class="back" href="{% url 'home' %}">← На главную</a>
+{% endblock %}
