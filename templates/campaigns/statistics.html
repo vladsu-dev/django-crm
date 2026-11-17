@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Статистика кампаний{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Статистика кампаний</h1></div>
+<div class="table-scroll" role="region" aria-label="Статистика кампаний" tabindex="0">
+    <table class="statistics-table" role="table">
+        <thead role="rowgroup">
+            <tr role="row">
+                <th scope="col">Кампания</th>
+                <th scope="col">Статус</th>
+                <th scope="col" class="number">Привлечено</th>
+                <th scope="col" class="number">Стали активными</th>
+                <th scope="col" class="number">Бюджет</th>
+                <th scope="col" class="number">Сумма контрактов</th>
+                <th scope="col" class="number">Сумма / бюджет</th>
+            </tr>
+        </thead>
+        <tbody role="rowgroup">
+        {% for campaign in object_list %}
+            <tr role="row">
+                <th scope="row" role="rowheader">
+                    {% if perms.campaigns.view_campaign %}
+                    <a href="{% url 'campaigns:detail' campaign.pk %}">{{ campaign.name }}</a>
+                    {% else %}{{ campaign.name }}{% endif %}
+                </th>
+                <td role="cell" data-label="Статус">{% include "campaigns/status.html" %}</td>
+                <td class="number" role="cell" data-label="Привлечено">{{ campaign.leads_count }}</td>
+                <td class="number report-value" role="cell" data-label="Стали активными">{{ campaign.customers_count }}</td>
+                <td class="number" role="cell" data-label="Бюджет">{{ campaign.budget|floatformat:"2g" }} ₽</td>
+                <td class="number" role="cell" data-label="Сумма контрактов">{{ campaign.contract_total|floatformat:"2g" }} ₽</td>
+                <td class="number" role="cell" data-label="Сумма / бюджет">{% if campaign.return_ratio is not None %}{{ campaign.return_ratio|floatformat:"2g" }}×{% else %}<span aria-label="Бюджет равен нулю">—</span>{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if object_list %}
+<p class="report-note">«Привлечено» включает всех потенциальных клиентов кампании. Сумма контрактов учитывает контракты активных клиентов.</p>
+{% else %}
+<p class="empty">Рекламных кампаний пока нет.</p>
+{% endif %}
+{% include "crm/pagination.html" %}
+{% endblock %}
