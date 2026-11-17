@@ -2,7 +2,6 @@
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.views import View
 from django.views.generic import ListView
@@ -48,18 +47,6 @@ class CampaignUpdate(CampaignViews, RecordUpdate):
 
     permission_required = "campaigns.change_campaign"
     form_class = CampaignForm
-
-    @transaction.atomic
-    def post(self, request, *args, **kwargs):
-        """Прочитать и сохранить кампанию в одной транзакции"""
-        return super().post(request, *args, **kwargs)
-
-    def get_queryset(self):
-        queryset = super().get_queryset()
-        if self.request.method == "POST":
-            # Блокировка строки сохраняет статус, изменённый параллельным запросом
-            return queryset.select_for_update()
-        return queryset
 
 
 class CampaignDelete(CampaignViews, RecordDelete):
