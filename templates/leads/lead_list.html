@@ -1,0 +1,26 @@
+{% extends "crm/list.html" %}
+{% block create_label %}Добавить клиента{% endblock %}
+{% block columns %}
+<th scope="col">Ф. И. О.</th><th scope="col">Телефон</th><th scope="col">Эл. почта</th>
+<th scope="col">Кампания</th><th scope="col">Статус</th>
+{% endblock %}
+{% block cells %}
+<td class="no-wrap">{{ record.phone }}</td><td>{{ record.email }}</td><td>{{ record.campaign }}</td>
+<td>{% if record.customer %}<span class="status status-active">Активный</span>{% else %}Потенциальный{% endif %}</td>
+{% endblock %}
+{% block action_heading %}
+{% if can_delete or perms.customers.add_customer %}<th scope="col">Действия</th>{% endif %}
+{% endblock %}
+{% block row_actions %}
+{% if can_delete or perms.customers.add_customer %}
+<td>
+    <div class="row-actions">
+        {% if perms.customers.add_customer and not record.customer %}
+        <a href="{% url 'customers:activate' record.pk %}">Перевести в активные</a>
+        {% endif %}
+        {% if can_delete %}{% include "crm/delete_link.html" %}{% endif %}
+    </div>
+</td>
+{% endif %}
+{% endblock %}
+{% block empty %}Потенциальных клиентов пока нет.{% endblock %}
