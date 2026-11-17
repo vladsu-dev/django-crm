@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from django.db import transaction
 from django.http import FileResponse, Http404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
@@ -10,6 +11,19 @@ from crm.views import RecordList, RecordDetail, RecordCreate, RecordUpdate, Reco
 
 from .forms import ContractForm
 from .models import Contract
+
+
+def remove_document_after_commit(document):
+    """Удаляет файл только после сохранения изменений и при отсутствии ссылок"""
+    if not document:
+        return
+    name, storage = document.name, document.storage
+
+    def remove_if_unused():
+        if not Contract.objects.filter(document=name).exists():
+            storage.delete(name)
+
+    transaction.on_commit(remove_if_unused, robust=True)
 
 
 class ContractViews:  # pylint: disable=too-few-public-methods
@@ -47,11 +61,23 @@ class ContractUpdate(ContractViews, RecordUpdate):
     permission_required = "contracts.change_contract"
     form_class = ContractForm
 
+    def form_valid(self, form):
+        previous_document = form.initial["document"]
+        response = super().form_valid(form)
+        if previous_document and previous_document.name != self.object.document.name:
+            remove_document_after_commit(previous_document)
+        return response
+
 
 class ContractDelete(ContractViews, RecordDelete):
     """Подтверждение удаления записи"""
 
     permission_required = "contracts.delete_contract"
+
+    def delete_record(self, record):
+        document = record.document
+        super().delete_record(record)
+        remove_document_after_commit(document)
 
 
 @method_decorator(never_cache, name="dispatch")
