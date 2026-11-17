@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ object }} · {{ section }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url list_route %}">← {{ section }}</a>
+<div class="page-heading">
+    <div>
+        <h1>{{ object }}</h1>
+        <p class="detail-id">Запись № {{ object.pk }}</p>
+    </div>
+    <div class="toolbar">
+        {% block detail_actions %}{% endblock %}
+        {% if can_update %}<a class="button" href="{% url update_route object.pk %}">Редактировать</a>{% endif %}
+        {% if can_delete %}<a class="button button-danger-outline" href="{% url delete_route object.pk %}">Удалить</a>{% endif %}
+    </div>
+</div>
+<dl class="record-details">{% block details %}{% endblock %}</dl>
+{% endblock %}
