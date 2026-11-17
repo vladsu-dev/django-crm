@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+    <h1>{{ section }}</h1>
+    {% if can_create and not activation_only %}
+    <a class="button button-primary" href="{% url create_route %}">{% block create_label %}Создать{% endblock %}</a>
+    {% endif %}
+</div>
+<div class="table-scroll" role="region" aria-label="{{ section }}" tabindex="0">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">№</th>
+                {% block columns %}{% endblock %}
+                {% block action_heading %}{% if can_delete %}<th scope="col">Действия</th>{% endif %}{% endblock %}
+            </tr>
+        </thead>
+        <tbody>
+        {% for record in object_list %}
+            <tr>
+                <td class="record-id">{{ record.pk }}</td>
+                <th scope="row"><a href="{% url detail_route record.pk %}">{{ record }}</a></th>
+                {% block cells %}{% endblock %}
+                {% block row_actions %}
+                {% if can_delete %}
+                <td>{% include "crm/delete_link.html" %}</td>
+                {% endif %}
+                {% endblock %}
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if not object_list %}
+<p class="empty">{% block empty %}Записей пока нет.{% endblock %}</p>
+{% endif %}
+{% include "crm/pagination.html" %}
+{% endblock %}
