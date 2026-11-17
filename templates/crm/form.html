@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ form_title }} · {{ section }}{% endblock %}
+{% block content %}
+{% if cancel_route %}
+<a class="back" href="{% url cancel_route %}">← Потенциальные клиенты</a>
+{% else %}
+<a class="back" href="{% url list_route %}">← {{ section }}</a>
+{% endif %}
+<div class="page-heading"><h1>{{ form_title }}</h1></div>
+{% if object %}<p class="form-object">{{ object }} · № {{ object.pk }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="record-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% if lead %}
+    <div class="fixed-field">
+        <label for="source-lead">Потенциальный клиент</label>
+        <input id="source-lead" value="{{ lead.full_name }} · № {{ lead.pk }}" readonly>
+    </div>
+    {% endif %}
+    {% for field in form %}
+    <div class="form-field">{{ field.as_field_group }}</div>
+    {% endfor %}
+    <div class="toolbar form-actions">
+        <button class="button button-primary" type="submit">{% if lead %}Перевести в активные{% else %}Сохранить{% endif %}</button>
+        {% if cancel_route %}
+        <a class="button" href="{% url cancel_route %}">Отмена</a>
+        {% elif object %}
+        <a class="button" href="{% url detail_route object.pk %}">Отмена</a>
+        {% else %}
+        <a class="button" href="{% url list_route %}">Отмена</a>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}
