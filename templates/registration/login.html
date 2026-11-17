@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="login-panel">
+    <p class="brand login-brand">CRM</p>
+    <h1>Вход в систему</h1>
+    <form method="post" class="record-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+        <div class="form-field">{{ field.as_field_group }}</div>
+        {% endfor %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button type="submit" class="button button-primary">Войти</button>
+    </form>
+</div>
+{% endblock %}
