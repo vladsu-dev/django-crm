@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
@@ -70,6 +70,30 @@ class RecordUpdate(RecordAccessMixin, UpdateView):
     extra_context = {"form_title": "Редактирование записи"}
     http_method_names = ["get", "post", "head", "options"]
 
+    saved_form = None
+
+    def post(self, request, *args, **kwargs):
+        """Проверяет и сохраняет форму под блокировкой редактируемой записи"""
+        try:
+            with transaction.atomic():
+                return super().post(request, *args, **kwargs)
+        except IntegrityError as error:
+            # PostgreSQL может обнаружить исчезнувшую связь только на COMMIT
+            if self.saved_form is None or getattr(error.__cause__, "sqlstate", None) != "23503":
+                raise
+            self.saved_form.add_error(None, "Связанная запись больше недоступна.")
+            return self.form_invalid(self.saved_form)
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.request.method == "POST":
+            return queryset.select_for_update(of=("self",))
+        return queryset
+
+    def form_valid(self, form):
+        self.saved_form = form
+        return super().form_valid(form)
+
     def get_success_url(self):
         return self.detail_url()
 
@@ -83,11 +107,19 @@ class RecordDelete(RecordAccessMixin, DeleteView):
     def get_success_url(self):
         return reverse(f"{self.url_namespace}:list")
 
+    def delete_record(self, record):
+        """Удаляет запись, уже заблокированную на время транзакции"""
+        record.delete()
+
     def form_valid(self, form):
         detail_url = self.detail_url()
         try:
             with transaction.atomic():
-                return super().form_valid(form)
+                record = get_object_or_404(
+                    self.get_queryset().select_for_update(of=("self",)), pk=self.object.pk
+                )
+                self.delete_record(record)
+            return redirect(self.get_success_url())
         except IntegrityError as error:
             # PROTECT срабатывает в Django, а 23503 приходит из PostgreSQL при гонке
             if not isinstance(error, ProtectedError) and getattr(
