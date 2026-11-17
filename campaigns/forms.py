@@ -2,6 +2,8 @@
 
 from django import forms
 
+from crm.forms import NumberedChoiceField
+
 from .models import Campaign
 
 
@@ -11,3 +13,4 @@ class CampaignForm(forms.ModelForm):
     class Meta:
         model = Campaign
         fields = ("name", "service", "channel", "budget")
+        field_classes = {"service": NumberedChoiceField}
