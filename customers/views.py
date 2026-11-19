@@ -17,6 +17,7 @@ class CustomerViews:  # pylint: disable=too-few-public-methods
     model = Customer
     url_namespace = "customers"
     section = "Активные клиенты"
+    foreign_key_error = "Клиент или контракт больше недоступен."
 
 
 class CustomerList(CustomerViews, RecordList):
