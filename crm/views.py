@@ -53,7 +53,32 @@ class RecordDetail(RecordAccessMixin, DetailView):
     """Карточка записи для просмотра"""
 
 
-class RecordCreate(RecordAccessMixin, CreateView):
+class RecordSaveMixin:
+    """Фиксирует форму целиком и возвращает конфликт связи в виде ошибки"""
+
+    foreign_key_error = "Связанная запись больше недоступна."
+
+    saved_form = None
+
+    def post(self, request, *args, **kwargs):
+        """Сохраняет форму в транзакции и обрабатывает потерю связанной записи"""
+        try:
+            with transaction.atomic():
+                return super().post(request, *args, **kwargs)
+        except IntegrityError as error:
+            # PostgreSQL может обнаружить исчезнувшую связь только на COMMIT
+            if self.saved_form is None or getattr(error.__cause__, "sqlstate", None) != "23503":
+                raise
+            self.saved_form.add_error(None, self.foreign_key_error)
+            return self.form_invalid(self.saved_form)
+
+    def form_valid(self, form):
+        """Запоминает форму для обработки конфликта при завершении транзакции"""
+        self.saved_form = form
+        return super().form_valid(form)
+
+
+class RecordCreate(RecordSaveMixin, RecordAccessMixin, CreateView):
     """Форма создания и переход в новую карточку"""
 
     template_name = "crm/form.html"
@@ -63,36 +88,18 @@ class RecordCreate(RecordAccessMixin, CreateView):
         return self.detail_url()
 
 
-class RecordUpdate(RecordAccessMixin, UpdateView):
+class RecordUpdate(RecordSaveMixin, RecordAccessMixin, UpdateView):
     """Предзаполненная форма редактирования"""
 
     template_name = "crm/form.html"
     extra_context = {"form_title": "Редактирование записи"}
     http_method_names = ["get", "post", "head", "options"]
 
-    saved_form = None
-
-    def post(self, request, *args, **kwargs):
-        """Проверяет и сохраняет форму под блокировкой редактируемой записи"""
-        try:
-            with transaction.atomic():
-                return super().post(request, *args, **kwargs)
-        except IntegrityError as error:
-            # PostgreSQL может обнаружить исчезнувшую связь только на COMMIT
-            if self.saved_form is None or getattr(error.__cause__, "sqlstate", None) != "23503":
-                raise
-            self.saved_form.add_error(None, "Связанная запись больше недоступна.")
-            return self.form_invalid(self.saved_form)
-
     def get_queryset(self):
         queryset = super().get_queryset()
         if self.request.method == "POST":
             return queryset.select_for_update(of=("self",))
         return queryset
-
-    def form_valid(self, form):
-        self.saved_form = form
-        return super().form_valid(form)
 
     def get_success_url(self):
         return self.detail_url()
