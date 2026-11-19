@@ -26,6 +26,19 @@ def remove_document_after_commit(document):
     transaction.on_commit(remove_if_unused, robust=True)
 
 
+class ContractUploadMixin:  # pylint: disable=too-few-public-methods
+    """Удаляет новую загрузку, если сохранение договора завершилось откатом"""
+
+    def post(self, request, *args, **kwargs):
+        """Очищает неиспользуемую загрузку после сохранения или ошибки"""
+        try:
+            return super().post(request, *args, **kwargs)
+        finally:
+            # После выхода из транзакции файл удаляется только при отсутствии ссылки в БД
+            if request.FILES.get("document") and self.saved_form is not None:
+                remove_document_after_commit(self.saved_form.instance.document)
+
+
 class ContractViews:  # pylint: disable=too-few-public-methods
     """Модель и название раздела «Контракты»"""
 
@@ -48,14 +61,14 @@ class ContractDetail(ContractViews, RecordDetail):
     queryset = Contract.objects.select_related("service")
 
 
-class ContractCreate(ContractViews, RecordCreate):
+class ContractCreate(ContractViews, ContractUploadMixin, RecordCreate):
     """Обрабатывает форму создания"""
 
     permission_required = "contracts.add_contract"
     form_class = ContractForm
 
 
-class ContractUpdate(ContractViews, RecordUpdate):
+class ContractUpdate(ContractViews, ContractUploadMixin, RecordUpdate):
     """Обрабатывает форму редактирования"""
 
     permission_required = "contracts.change_contract"
