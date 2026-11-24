@@ -1,0 +1,5 @@
+{% extends "crm/detail.html" %}
+{% block details %}
+<dt>Стоимость</dt><dd>{{ object.price|floatformat:"2g" }} ₽</dd>
+<dt>Описание</dt><dd class="description">{{ object.description }}</dd>
+{% endblock %}
