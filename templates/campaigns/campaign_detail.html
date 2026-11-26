@@ -1,0 +1,20 @@
+{% extends "crm/detail.html" %}
+{% block detail_actions %}
+{% if can_update %}
+{% if object.status == "draft" %}
+<form method="post" action="{% url 'campaigns:start' object.pk %}">
+    {% csrf_token %}<button class="button button-primary" type="submit">Запустить кампанию</button>
+</form>
+{% elif object.status == "active" %}
+<form method="post" action="{% url 'campaigns:finish' object.pk %}">
+    {% csrf_token %}<button class="button button-primary" type="submit">Завершить кампанию</button>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}
+{% block details %}
+<dt>Статус</dt><dd>{% include "campaigns/status.html" with campaign=object %}</dd>
+<dt>Услуга</dt><dd>{{ object.service }}</dd>
+<dt>Канал продвижения</dt><dd>{{ object.channel }}</dd>
+<dt>Бюджет</dt><dd>{{ object.budget|floatformat:"2g" }} ₽</dd>
+{% endblock %}
