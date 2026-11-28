@@ -14,4 +14,5 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="logout"),
     path("admin/", admin.site.urls),
     path("services/", include("services.urls")),
+    path("campaigns/", include("campaigns.urls")),
 ]
