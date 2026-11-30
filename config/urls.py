@@ -3,13 +3,13 @@
 from django.contrib import admin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import include, path
-from django.views.generic import RedirectView
+from crm.views import home
 
 admin.site.site_header = "Управление пользователями CRM"
 admin.site.site_title = "CRM · Администрирование"
 
 urlpatterns = [
-    path("", RedirectView.as_view(pattern_name="campaigns:statistics"), name="home"),
+    path("", home, name="home"),
     path("login/", LoginView.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("admin/", admin.site.urls),
