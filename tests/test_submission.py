@@ -84,3 +84,23 @@ def test_replacement_rollback_removes_new_file(client, roles, contract, monkeypa
     assert contract.document.name == old_document
     assert storage.exists(old_document)
     assert storage.listdir("contracts")[1] == [old_document.split("/")[-1]]
+
+
+def test_cleanup_skips_upload_when_save_fails_before_writing(
+    client, roles, service, monkeypatch, tmp_path
+):
+    """До записи в хранилище очистке нечего удалять"""
+    def fail_before_save(_form, _commit=True):
+        raise RuntimeError("Контролируемый сбой до сохранения")
+
+    monkeypatch.setattr(ContractForm, "save", fail_before_save)
+    stored_file = tmp_path / "backup.pdf"
+    stored_file.write_bytes(b"%PDF-1.4\nexisting")
+    client.force_login(roles["manager"])
+    with pytest.raises(RuntimeError, match="Контролируемый сбой"):
+        client.post(reverse("contracts:create"), {
+            "name": "Договор", "service": service.pk, "signed_on": "2026-11-01",
+            "expires_on": "2027-11-01", "amount": "60000",
+            "document": SimpleUploadedFile(stored_file.name, b"%PDF-1.4\nnew"),
+        })
+    assert stored_file.read_bytes() == b"%PDF-1.4\nexisting"
