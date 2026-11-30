@@ -86,5 +86,5 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = Path(os.getenv("CRM_UPLOAD_ROOT", BASE_DIR / "private_uploads"))
 
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "campaigns:statistics"
+LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "login"
