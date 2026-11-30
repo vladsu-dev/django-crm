@@ -34,9 +34,11 @@ class ContractUploadMixin:  # pylint: disable=too-few-public-methods
         try:
             return super().post(request, *args, **kwargs)
         finally:
-            # После выхода из транзакции файл удаляется только при отсутствии ссылки в БД
             if request.FILES.get("document") and self.saved_form is not None:
-                remove_document_after_commit(self.saved_form.instance.document)
+                document = self.saved_form.instance.document
+                # До записи в хранилище Django знает только исходное имя загрузки
+                if document._committed:  # pylint: disable=protected-access
+                    remove_document_after_commit(document)
 
 
 class ContractViews:  # pylint: disable=too-few-public-methods
