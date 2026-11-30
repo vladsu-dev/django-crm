@@ -1,12 +1,35 @@
 """Общие представления для списков, карточек и форм CRM"""
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+
+
+HOME_SECTIONS = (
+    ("campaigns.view_statistics", "campaigns:statistics"),
+    ("services.view_service", "services:list"),
+    ("campaigns.view_campaign", "campaigns:list"),
+    ("leads.view_lead", "leads:list"),
+    ("contracts.view_contract", "contracts:list"),
+    ("customers.view_customer", "customers:list"),
+)
+
+
+@login_required
+def home(request):
+    """Открывает первый раздел, доступный сотруднику"""
+    for permission, route in HOME_SECTIONS:
+        if request.user.has_perm(permission):
+            return redirect(route)
+    if request.user.is_staff:
+        return redirect("admin:index")
+    raise PermissionDenied
 
 
 class RecordAccessMixin(LoginRequiredMixin, PermissionRequiredMixin):
