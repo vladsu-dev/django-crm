@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Главная</h1></div>
+{% if create_actions %}
+<div class="toolbar">
+    {% for route, label in create_actions %}
+    <a class="button button-primary" href="{% url route %}">{{ label }}</a>
+    {% endfor %}
+</div>
+{% else %}
+<p>У вашей учётной записи нет доступных разделов. За доступом обратитесь к администратору.</p>
+{% endif %}
+{% endblock %}
