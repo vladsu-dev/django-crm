@@ -1,13 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Удаление · {{ section }}{% endblock %}
 {% block content %}
+{% if can_view %}
 <a class="back" href="{% url list_route %}">← {{ section }}</a>
+{% else %}
+<a class="back" href="{% url 'home' %}">← Главная</a>
+{% endif %}
 <div class="page-heading"><h1>Удаление записи</h1></div>
 <p>Удалить запись «{{ object }}» № {{ object.pk }}?</p>
 <form method="post" class="toolbar form-actions">
     {% csrf_token %}
     {{ form.non_field_errors }}
     <button class="button button-danger" type="submit">Удалить</button>
+    {% if can_view %}
     <a class="button" href="{% url detail_route object.pk %}">Отмена</a>
+    {% else %}
+    <a class="button" href="{% url 'home' %}">Отмена</a>
+    {% endif %}
 </form>
 {% endblock %}
