@@ -72,7 +72,9 @@ class CampaignTransition(LoginRequiredMixin, PermissionRequiredMixin, View):
             messages.success(request, f"Статус обновлён: {self.target_status.label}.")
         else:
             messages.error(request, "Переход недоступен из текущего статуса.")
-        return redirect("campaigns:detail", pk=campaign.pk)
+        if request.user.has_perm("campaigns.view_campaign"):
+            return redirect("campaigns:detail", pk=campaign.pk)
+        return redirect("home")
 
 
 class CampaignStatisticsView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
