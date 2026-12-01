@@ -3,8 +3,10 @@
 {% block content %}
 {% if cancel_route %}
 <a class="back" href="{% url cancel_route %}">← Потенциальные клиенты</a>
-{% else %}
+{% elif can_view %}
 <a class="back" href="{% url list_route %}">← {{ section }}</a>
+{% else %}
+<a class="back" href="{% url 'home' %}">← Главная</a>
 {% endif %}
 <div class="page-heading"><h1>{{ form_title }}</h1></div>
 {% if object %}<p class="form-object">{{ object }} · № {{ object.pk }}</p>{% endif %}
@@ -24,6 +26,8 @@
         <button class="button button-primary" type="submit">{% if lead %}Перевести в активные{% else %}Сохранить{% endif %}</button>
         {% if cancel_route %}
         <a class="button" href="{% url cancel_route %}">Отмена</a>
+        {% elif not can_view %}
+        <a class="button" href="{% url 'home' %}">Отмена</a>
         {% elif object %}
         <a class="button" href="{% url detail_route object.pk %}">Отмена</a>
         {% else %}
