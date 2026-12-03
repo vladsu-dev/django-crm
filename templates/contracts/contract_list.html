@@ -1,0 +1,13 @@
+{% extends "crm/list.html" %}
+{% block create_label %}Создать контракт{% endblock %}
+{% block columns %}
+<th scope="col">Контракт</th><th scope="col">Услуга</th>
+<th scope="col">Дата заключения</th><th scope="col">Действует до</th>
+<th scope="col" class="number">Сумма</th>
+{% endblock %}
+{% block cells %}
+<td>{{ record.service }}</td><td class="no-wrap">{{ record.signed_on|date:"d.m.Y" }}</td>
+<td class="no-wrap">{{ record.expires_on|date:"d.m.Y" }}</td>
+<td class="number">{{ record.amount|floatformat:"2g" }} ₽</td>
+{% endblock %}
+{% block empty %}Контрактов пока нет.{% endblock %}
