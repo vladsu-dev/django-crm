@@ -1,0 +1,14 @@
+{% extends "crm/detail.html" %}
+{% block details %}
+<dt>Ф. И. О.</dt><dd>{{ object.lead.full_name }}</dd>
+<dt>Телефон</dt><dd>{{ object.lead.phone }}</dd>
+<dt>Электронная почта</dt><dd>{{ object.lead.email }}</dd>
+<dt>Контракт</dt><dd>
+{% if perms.contracts.view_contract %}<a href="{% url 'contracts:detail' object.contract.pk %}">{{ object.contract }}</a>
+{% else %}{{ object.contract }}{% endif %}
+</dd>
+<dt>Исходное обращение</dt><dd>
+{% if perms.leads.view_lead %}<a href="{% url 'leads:detail' object.lead.pk %}">Клиент № {{ object.lead.pk }}</a>
+{% else %}Клиент № {{ object.lead.pk }}{% endif %}
+</dd>
+{% endblock %}

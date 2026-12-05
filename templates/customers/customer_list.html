@@ -1,0 +1,4 @@
+{% extends "crm/list.html" %}
+{% block columns %}<th scope="col">Ф. И. О.</th><th scope="col">Контракт</th>{% endblock %}
+{% block cells %}<td>{{ record.contract }}</td>{% endblock %}
+{% block empty %}Активных клиентов пока нет.{% endblock %}
