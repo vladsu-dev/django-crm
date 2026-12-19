@@ -1,5 +1,8 @@
 # CRM для услуг и рекламных кампаний
 
+[![Tests](https://github.com/vladsu-dev/django-crm/actions/workflows/tests.yml/badge.svg)](https://github.com/vladsu-dev/django-crm/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Веб-приложение на Django для работы с клиентами. Маркетолог запускает кампанию, оператор регистрирует обращения, а менеджер оформляет договоры и переводит лидов в клиентов. В отчёте видны результаты каждой кампании.
 
 ![Отчёт по рекламной кампании на демонстрационных данных](docs/images/campaign-report.png)
@@ -76,3 +79,7 @@ python -m pylint manage.py config crm services campaigns leads contracts custome
 Pytest использует отдельную PostgreSQL. Пользователю базы нужно право создавать тестовую БД.
 
 Проект вырос из практики Django на курсе Skillbox.
+
+## Лицензия
+
+[MIT](LICENSE) © 2026 Владислав Субарев.
