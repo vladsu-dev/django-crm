@@ -84,6 +84,7 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = Path(os.getenv("CRM_UPLOAD_ROOT", BASE_DIR / "private_uploads"))
+FIXTURE_DIRS = [BASE_DIR / "fixtures"]
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"

@@ -1,0 +1,268 @@
+[
+  {
+    "model": "services.service",
+    "pk": 1,
+    "fields": {
+      "name": "Корпоративный сайт",
+      "description": "Проектирование и разработка сайта компании: структура, дизайн, вёрстка и запуск.",
+      "price": "120000.00"
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 2,
+    "fields": {
+      "name": "Настройка контекстной рекламы",
+      "description": "Сбор семантики, подготовка объявлений, настройка кампаний и анализ первых результатов.",
+      "price": "45000.00"
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 3,
+    "fields": {
+      "name": "SEO-продвижение",
+      "description": "Техническая оптимизация, контент-план и ежемесячная работа над поисковыми позициями.",
+      "price": "60000.00"
+    }
+  },
+  {
+    "model": "campaigns.campaign",
+    "pk": 1,
+    "fields": {
+      "name": "Осенние корпоративные сайты",
+      "service": 1,
+      "channel": "Яндекс Директ",
+      "budget": "30000.00",
+      "status": "active"
+    }
+  },
+  {
+    "model": "campaigns.campaign",
+    "pk": 2,
+    "fields": {
+      "name": "Ретаргетинг интернет-магазина",
+      "service": 2,
+      "channel": "VK Реклама",
+      "budget": "15000.00",
+      "status": "finished"
+    }
+  },
+  {
+    "model": "campaigns.campaign",
+    "pk": 3,
+    "fields": {
+      "name": "SEO-кампания «Новый сезон»",
+      "service": 3,
+      "channel": "Email и контент",
+      "budget": "0.00",
+      "status": "draft"
+    }
+  },
+  {
+    "model": "leads.lead",
+    "pk": 1,
+    "fields": {
+      "full_name": "Анна Петрова",
+      "phone": "+7 (900) 101-01-01",
+      "email": "anna.petrova@example.test",
+      "campaign": 1
+    }
+  },
+  {
+    "model": "leads.lead",
+    "pk": 2,
+    "fields": {
+      "full_name": "Дмитрий Соколов",
+      "phone": "+7 (900) 101-01-02",
+      "email": "dmitry.sokolov@example.test",
+      "campaign": 1
+    }
+  },
+  {
+    "model": "leads.lead",
+    "pk": 3,
+    "fields": {
+      "full_name": "Елена Морозова",
+      "phone": "+7 (900) 101-01-03",
+      "email": "elena.morozova@example.test",
+      "campaign": 1
+    }
+  },
+  {
+    "model": "leads.lead",
+    "pk": 4,
+    "fields": {
+      "full_name": "Игорь Волков",
+      "phone": "+7 (900) 202-02-01",
+      "email": "igor.volkov@example.test",
+      "campaign": 2
+    }
+  },
+  {
+    "model": "leads.lead",
+    "pk": 5,
+    "fields": {
+      "full_name": "Ольга Кузнецова",
+      "phone": "+7 (900) 202-02-02",
+      "email": "olga.kuznetsova@example.test",
+      "campaign": 2
+    }
+  },
+  {
+    "model": "contracts.contract",
+    "pk": 1,
+    "fields": {
+      "name": "Договор № 101 на разработку корпоративного сайта",
+      "service": 1,
+      "document": "contracts/demo-contract-101.pdf",
+      "signed_on": "2026-11-10",
+      "expires_on": "2027-11-09",
+      "amount": "60000.00"
+    }
+  },
+  {
+    "model": "contracts.contract",
+    "pk": 2,
+    "fields": {
+      "name": "Договор № 102 на разработку сайта для студии",
+      "service": 1,
+      "document": "contracts/demo-contract-102.docx",
+      "signed_on": "2026-11-12",
+      "expires_on": "2027-11-11",
+      "amount": "60000.00"
+    }
+  },
+  {
+    "model": "contracts.contract",
+    "pk": 3,
+    "fields": {
+      "name": "Договор № 103 на настройку контекстной рекламы",
+      "service": 2,
+      "document": "contracts/demo-contract-103.pdf",
+      "signed_on": "2026-11-20",
+      "expires_on": "2027-05-20",
+      "amount": "45000.00"
+    }
+  },
+  {
+    "model": "contracts.contract",
+    "pk": 4,
+    "fields": {
+      "name": "Договор № 104 на разработку корпоративного портала",
+      "service": 1,
+      "document": "contracts/demo-contract-104.pdf",
+      "signed_on": "2026-11-25",
+      "expires_on": "2027-11-24",
+      "amount": "90000.00"
+    }
+  },
+  {
+    "model": "customers.customer",
+    "pk": 1,
+    "fields": {
+      "lead": 1,
+      "contract": 1
+    }
+  },
+  {
+    "model": "customers.customer",
+    "pk": 2,
+    "fields": {
+      "lead": 2,
+      "contract": 2
+    }
+  },
+  {
+    "model": "customers.customer",
+    "pk": 3,
+    "fields": {
+      "lead": 4,
+      "contract": 3
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 101,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$r9MZ70DH3WBXn2hBxyS1f7$gpjfmlgKJVLT1b8h5tiVO5uOG6C1xFMdjcM6L5wBbOg=",
+      "last_login": null,
+      "is_superuser": true,
+      "username": "demo_admin",
+      "first_name": "Администратор",
+      "last_name": "",
+      "email": "demo_admin@example.test",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2026-11-01T09:00:00+03:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 102,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$r9MZ70DH3WBXn2hBxyS1f7$gpjfmlgKJVLT1b8h5tiVO5uOG6C1xFMdjcM6L5wBbOg=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_operator",
+      "first_name": "Оператор",
+      "last_name": "",
+      "email": "demo_operator@example.test",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-11-01T09:00:00+03:00",
+      "groups": [
+        [
+          "Оператор"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 103,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$r9MZ70DH3WBXn2hBxyS1f7$gpjfmlgKJVLT1b8h5tiVO5uOG6C1xFMdjcM6L5wBbOg=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_marketer",
+      "first_name": "Маркетолог",
+      "last_name": "",
+      "email": "demo_marketer@example.test",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-11-01T09:00:00+03:00",
+      "groups": [
+        [
+          "Маркетолог"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 104,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$r9MZ70DH3WBXn2hBxyS1f7$gpjfmlgKJVLT1b8h5tiVO5uOG6C1xFMdjcM6L5wBbOg=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_manager",
+      "first_name": "Менеджер",
+      "last_name": "",
+      "email": "demo_manager@example.test",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-11-01T09:00:00+03:00",
+      "groups": [
+        [
+          "Менеджер"
+        ]
+      ],
+      "user_permissions": []
+    }
+  }
+]
