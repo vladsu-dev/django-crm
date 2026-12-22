@@ -76,7 +76,12 @@ def test_conversion_uses_lead_from_url(client, roles, lead, contract):
     """Поле лида из POST не меняет связь. Повтор блокируется"""
     client.force_login(roles["manager"])
     url = reverse("customers:activate", args=[lead.pk])
-    assert client.get(url).context["lead"] == lead
+    response = client.get(url)
+    assert response.context["lead"] == lead
+    page = response.content.decode()
+    assert "Перевести в активные</button>" in page
+    assert "Сохранить</button>" not in page
+    assert f'value="{lead.full_name} · № {lead.pk}"' in page
     response = client.post(url, {"lead": lead.pk + 1, "contract": contract.pk})
     customer = Customer.objects.get(lead=lead)
     assert response["Location"] == reverse("customers:detail", args=[customer.pk])
@@ -97,6 +102,17 @@ def test_contract_can_only_be_linked_once(client, roles, lead, contract):
     assert response.status_code == 200
     assert "contract" in response.context["form"].errors
     assert Customer.objects.count() == 1
+
+
+def test_lead_edit_shows_regular_save_form(client, roles, lead):
+    """Редактирование лида не подменяется формой перевода в активные клиенты"""
+    client.force_login(roles["operator"])
+    response = client.get(reverse("leads:update", args=[lead.pk]))
+    page = response.content.decode()
+    assert response.status_code == 200
+    assert "Сохранить</button>" in page
+    assert "Перевести в активные" not in page
+    assert 'id="source-lead"' not in page
 
 
 def test_contract_download_requires_permission(client, roles, contract):

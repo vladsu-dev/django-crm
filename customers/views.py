@@ -74,7 +74,7 @@ class CustomerActivate(CustomerViews, UniqueCustomerSaveMixin, RecordCreate):
     """Создаёт активного клиента для лида, указанного в маршруте"""
     form_class = CustomerForm
     permission_required = ("customers.add_customer", "leads.view_lead")
-    extra_context = {"form_title": "Перевод в активные"}
+    extra_context = {"form_title": "Перевод в активные", "activation": True}
 
     @cached_property
     def lead(self):
